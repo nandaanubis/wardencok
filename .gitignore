@@ -1,0 +1,20 @@
+# Runtime data (contains password hashes, tokens, sessions)
+data/
+*.db
+*.db-wal
+*.db-shm
+session_secret
+
+# Local configuration with secrets
+.env
+
+# Python / caches
+__pycache__/
+*.py[cod]
+.venv/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

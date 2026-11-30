@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WardenCok - Live Attack Monitor</title>
+  <link rel="stylesheet" href="/static/vendor/leaflet.css">
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5 20 6v5.5c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6l8-3.5Z"/><path d="m8.7 12.2 2.1 2.2 4.6-4.8"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.2 9h17.6M3.2 15h17.6M12 3c2.6 2.5 4 5.6 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.6-4-9s1.4-6.5 4-9Z"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="m6.5 9 3 3-3 3M12 15h5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.4M20 5v6h-6"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M14 16l4-4-4-4M18 12H9"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M2.5 12h4l3-7 5 14 3-7h4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 21 19H3l9-15.5Z"/><path d="M12 9v4.5m0 3h.01"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><svg><use href="#i-shield"/></svg></span>
+        <div><div class="brand-name">WARDENCOK</div><div class="brand-sub">Threat telemetry</div></div>
+      </div>
+      <nav class="nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="overview"><svg aria-hidden="true"><use href="#i-activity"/></svg><span>Overview</span></button>
+        <button class="nav-item" data-view="servers"><svg aria-hidden="true"><use href="#i-server"/></svg><span>Servers</span></button>
+        <button class="nav-item" data-view="setup"><svg aria-hidden="true"><use href="#i-book"/></svg><span>Agent setup</span></button>
+        <button class="nav-item" data-view="about"><svg aria-hidden="true"><use href="#i-shield"/></svg><span>About</span></button>
+      </nav>
+      <div class="sidebar-foot">
+        <button class="nav-item" id="change-password-btn" type="button"><svg aria-hidden="true"><use href="#i-lock"/></svg><span>Change password</span></button>
+        <div class="sidebar-status"><span class="dot dot-ok" id="sidebar-dot"></span><span id="sidebar-status-text">Connecting...</span></div>
+        <a class="nav-item nav-logout" href="/logout"><svg aria-hidden="true"><use href="#i-logout"/></svg><span>Sign out</span></a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn mobile-menu" id="mobile-menu" aria-label="Toggle navigation"><svg><use href="#i-server"/></svg></button>
+        <div class="topbar-title">
+          <h1 id="page-title">Live attack overview</h1>
+          <p id="page-subtitle">Live security telemetry from your monitored servers</p>
+        </div>
+        <div class="topbar-actions">
+          <label class="select-wrap" for="server-filter">
+            <svg aria-hidden="true"><use href="#i-server"/></svg>
+            <select id="server-filter" aria-label="Select server dashboard"><option value="all">All servers</option></select>
+          </label>
+          <button class="icon-btn" id="pause-btn" aria-label="Pause live updates" aria-pressed="false"><svg><use href="#i-pause"/></svg></button>
+          <button class="icon-btn" id="refresh-btn" aria-label="Refresh now"><svg><use href="#i-refresh"/></svg></button>
+          <label class="select-wrap compact" for="interval-select">
+            <select id="interval-select" aria-label="Refresh interval">
+              <option value="5000">5s</option><option value="15000" selected>15s</option><option value="30000">30s</option><option value="60000">60s</option>
+            </select>
+          </label>
+          <button class="icon-btn" id="theme-btn" aria-label="Toggle light or dark theme"><svg><use href="#i-moon"/></svg></button>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- ============ OVERVIEW ============ -->
+        <section id="view-overview" class="view active">
+          <div class="live-strip">
+            <span class="live-pill"><span class="dot dot-ok" id="live-dot"></span><span id="live-label">LIVE</span></span>
+            <span class="muted" id="live-updated">Waiting for data...</span>
+            <span class="spacer"></span>
+            <span class="muted">Last event</span><strong id="last-event">-</strong>
+          </div>
+
+          <div class="kpi-grid" id="kpi-grid" aria-label="Key metrics"></div>
+
+          <div class="main-grid">
+            <article class="card map-card">
+              <div class="card-head">
+                <div><h2>Global attack map</h2><p>Every detected source IP pinned to its country</p></div>
+                <div class="legend">
+                  <span><i class="legend-dot critical"></i>Critical</span>
+                  <span><i class="legend-dot high"></i>High</span>
+                  <span><i class="legend-dot medium"></i>Medium</span>
+                </div>
+              </div>
+              <div class="map-wrap"><div id="world-map"></div></div>
+              <div class="timeline">
+                <div class="timeline-head"><span>Attacks per hour - last 24h</span><span class="muted" id="timeline-total"></span></div>
+                <div class="timeline-bars" id="timeline-bars"></div>
+              </div>
+            </article>
+
+            <article class="card top-card">
+              <div class="card-head">
+                <div><h2>Top attackers</h2><p>Most active source IPs and ban status</p></div>
+                <span class="badge badge-subtle" id="top-count">0 IPs</span>
+              </div>
+              <div class="top-list" id="top-list"><p class="empty">No attackers detected yet.</p></div>
+            </article>
+          </div>
+
+          <article class="card live-card">
+            <div class="card-head">
+              <div><h2>Live attack feed</h2><p>Newest detected attempts, updating automatically</p></div>
+              <div class="filters" role="group" aria-label="Filter live feed">
+                <button class="chip active" data-feed-filter="all">All</button>
+                <button class="chip" data-feed-filter="ssh">SSH</button>
+                <button class="chip" data-feed-filter="sasl">SASL</button>
+                <button class="chip" data-feed-filter="relay">Relay</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>Time</th><th>Source IP</th><th>Country</th><th>Attack type</th><th>Username</th><th>Server</th><th>Status</th></tr></thead>
+                <tbody id="feed-body" aria-live="polite"><tr><td colspan="7" class="empty">Waiting for events...</td></tr></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card log-card">
+            <div class="card-head">
+              <div><h2>Raw log stream</h2><p>Exact log lines from your monitored sources</p></div>
+              <div class="head-tools">
+                <label class="search-wrap"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="log-search" type="search" placeholder="Search IP, user, message..."></label>
+                <div class="filters" role="group" aria-label="Filter raw logs">
+                  <button class="chip active" data-log-filter="all">All logs</button>
+                  <button class="chip" data-log-filter="ssh">SSH</button>
+                  <button class="chip" data-log-filter="sasl">Postfix SASL</button>
+                </div>
+              </div>
+            </div>
+            <div class="console" id="log-console"><div class="console-line muted">&gt; awaiting log stream...</div></div>
+          </article>
+        </section>
+
+        <!-- ============ SERVERS ============ -->
+        <section id="view-servers" class="view">
+          <div class="two-col">
+            <article class="card">
+              <div class="card-head"><div><h2>Add a server</h2><p>Each server gets its own isolated dashboard</p></div></div>
+              <form id="server-form" class="stack-form">
+                <div class="field"><label for="srv-name">Display name</label><input id="srv-name" name="name" required placeholder="e.g. web-01.example.com"></div>
+                <div class="field"><label for="srv-host">Host / IP <span class="muted">(optional)</span></label><input id="srv-host" name="host" placeholder="192.0.2.10"></div>
+                <button class="btn btn-primary" type="submit"><svg><use href="#i-plus"/></svg> Add server</button>
+              </form>
+              <div id="server-result" class="result-box" hidden></div>
+            </article>
+            <article class="card">
+              <div class="card-head"><div><h2>Connected servers</h2><p>Click a server to open its dedicated dashboard</p></div></div>
+              <div class="table-scroll"><table class="data-table">
+                <thead><tr><th>Server</th><th>Host</th><th>Events</th><th>Last seen</th><th></th></tr></thead>
+                <tbody id="servers-body"><tr><td colspan="5" class="empty">No servers added yet.</td></tr></tbody>
+              </table></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ============ SETUP ============ -->
+        <section id="view-setup" class="view">
+          <article class="card setup-card">
+            <div class="card-head"><div><h2>Connect a server to WardenCok</h2><p>The monitored server pushes its logs outbound - no inbound port or VPN required</p></div></div>
+            <div class="steps">
+              <div class="step"><span class="step-num">1</span><div><h3>Add the server here</h3><p>Open <strong>Servers</strong>, enter a name and copy the generated token. Each server has a unique token and its own dashboard.</p></div></div>
+              <div class="step"><span class="step-num">2</span><div><h3>Run the agent on the target server</h3><p>Log in to the server as root (or use sudo) and run the two commands below. It tails <code>/var/log/auth.log</code> and <code>/var/log/mail.log</code> (or their RHEL equivalents) and streams new lines to this dashboard every 15 seconds by default (configurable).</p></div></div>
+              <div class="step"><span class="step-num">3</span><div><h3>Verify the connection</h3><p>Run <code>systemctl status wardencok-agent</code> on the monitored server, then return to the Overview and select that server from the dropdown. Events appear within seconds.</p></div></div>
+            </div>
+            <div class="f2b-guide">
+              <div class="f2b-head"><svg aria-hidden="true"><use href="#i-ban"/></svg><div><h3>Fail2ban setup for SSH &amp; Postfix</h3><p>The agent reads <code>fail2ban-client banned</code> to show BANNED / ACTIVE. Keep your existing <code>ignoreip</code> list.</p></div></div>
+              <pre class="code-block"># 1) SSH jail - /etc/fail2ban/jail.d/sshd.conf
+[sshd]
+enabled  = true
+port     = ssh
+filter   = sshd[mode=aggressive]
+logpath  = /var/log/auth.log
+maxretry = 5
+findtime = 10m
+bantime  = -1
+
+# 2) Postfix jail - /etc/fail2ban/jail.d/postfix.conf
+[postfix]
+enabled  = true
+port     = smtp,465,submission
+filter   = postfix[mode=aggressive]
+logpath  = /var/log/mail.log
+maxretry = 6
+findtime = 10m
+bantime  = -1
+
+# 3) Apply and verify
+sudo fail2ban-client reload
+sudo fail2ban-client status
+sudo fail2ban-client banned</pre>
+              <p class="muted f2b-note">On this mail server the Postfix jail is already configured as above and an additional <code>zimbra-rce</code> jail is active. Only the SSH jail needed a permanent <code>bantime</code>. WardenCok supports Fail2Ban 0.11+ (Python-repr output) and older releases (parses <code>status &lt;jail&gt;</code>).</p>
+
+              <div class="f2b-sub">
+                <h4>Fresh install - Debian / Ubuntu</h4>
+                <pre class="code-block"># Install
+sudo apt update &amp;&amp; sudo apt install -y fail2ban
+
+# SSH jail
+sudo tee /etc/fail2ban/jail.d/sshd.conf &gt;/dev/null &lt;&lt;'EOF'
+[sshd]
+enabled  = true
+port     = ssh
+filter   = sshd[mode=aggressive]
+backend  = auto
+logpath  = /var/log/auth.log
+maxretry = 5
+findtime = 10m
+bantime  = -1
+EOF
+
+# Postfix jail
+sudo tee /etc/fail2ban/jail.d/postfix.conf &gt;/dev/null &lt;&lt;'EOF'
+[postfix]
+enabled  = true
+port     = smtp,465,submission
+filter   = postfix[mode=aggressive]
+logpath  = /var/log/mail.log
+maxretry = 6
+findtime = 10m
+bantime  = -1
+EOF
+
+sudo systemctl enable --now fail2ban
+sudo fail2ban-client status</pre>
+                <p class="muted f2b-note">On Ubuntu 24.04 / Debian 12 without rsyslog, replace <code>backend = auto</code> + <code>logpath</code> with <code>backend = systemd</code> and <code>journalmatch = _SYSTEMD_UNIT=sshd.service + _COMM=sshd</code> (use <code>_SYSTEMD_UNIT=postfix.service</code> for Postfix).</p>
+              </div>
+
+              <div class="f2b-sub">
+                <h4>Fresh install - CentOS / RHEL / Alma / Rocky</h4>
+                <pre class="code-block"># Install from EPEL (use yum instead of dnf on CentOS 7)
+sudo dnf install -y epel-release
+sudo dnf install -y fail2ban ipset
+
+# SSH jail (systemd journal)
+sudo tee /etc/fail2ban/jail.d/sshd.conf &gt;/dev/null &lt;&lt;'EOF'
+[sshd]
+enabled      = true
+port         = ssh
+filter       = sshd[mode=aggressive]
+backend      = systemd
+journalmatch = _SYSTEMD_UNIT=sshd.service + _COMM=sshd
+banaction    = firewallcmd-ipset
+maxretry     = 5
+findtime     = 10m
+bantime      = -1
+EOF
+
+# Postfix jail (systemd journal)
+sudo tee /etc/fail2ban/jail.d/postfix.conf &gt;/dev/null &lt;&lt;'EOF'
+[postfix]
+enabled      = true
+port         = smtp,465,submission
+filter       = postfix[mode=aggressive]
+backend      = systemd
+journalmatch = _SYSTEMD_UNIT=postfix.service
+banaction    = firewallcmd-ipset
+maxretry     = 6
+findtime     = 10m
+bantime      = -1
+EOF
+
+sudo systemctl enable --now fail2ban
+sudo fail2ban-client status</pre>
+                <p class="muted f2b-note">If rsyslog is installed, use <code>backend = auto</code> with <code>logpath = /var/log/secure</code> (SSH) and <code>/var/log/maillog</code> (Postfix) instead of <code>journalmatch</code>. On nftables-only systems without ipset, use <code>banaction = nftables-multiport</code>.</p>
+              </div>
+            </div>
+            <div class="field"><label for="setup-server">Select server</label><select id="setup-server"><option value="">Choose a server...</option></select></div>
+            <div class="code-head"><span>Install commands</span><button class="btn btn-ghost" id="copy-setup"><svg><use href="#i-copy"/></svg> Copy</button></div>
+            <pre class="code-block" id="setup-command"># Add a server first to generate its install command.</pre>
+            <div class="note"><svg aria-hidden="true"><use href="#i-lock"/></svg><div><strong>Network &amp; security</strong><p>The agent only makes outbound HTTPS/HTTP requests to <code id="setup-url">this dashboard</code> on port <code>8123</code>. The monitored server needs no open ports. Keep the token private - anyone holding it can write log events for that server. Fail2ban ban status is included automatically when <code>fail2ban-client banned</code> is available.</p></div></div>
+          </article>
+        </section>
+
+        <section id="view-about" class="view">
+          <article class="card about-card">
+            <div class="about-hero">
+              <span class="brand-mark big" aria-hidden="true"><svg><use href="#i-shield"/></svg></span>
+              <div><h2>WardenCok</h2><p>Live security telemetry console</p></div>
+              <span class="badge badge-subtle">v1.0</span>
+            </div>
+            <div class="about-body">
+              <p class="about-lead">WardenCok is a self-hosted console that collects attack signals from the servers you register and visualizes them in real time. Each server has its own token and its own dashboard view.</p>
+              <div class="about-grid">
+                <div class="about-block">
+                  <h3>Available today</h3>
+                  <ul>
+                    <li>SSH authentication failures and invalid users</li>
+                    <li>Postfix SASL login attempts and relay denials</li>
+                    <li>Fail2ban ban status per source IP</li>
+                    <li>GeoIP world map, live feed and raw log stream</li>
+                  </ul>
+                </div>
+                <div class="about-block">
+                  <h3>Planned next</h3>
+                  <ul>
+                    <li>More log sources beyond SSH and Postfix</li>
+                    <li>Alerting and notification channels</li>
+                    <li>Historical reporting and export</li>
+                    <li>Finer-grained roles and multi-user access</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="about-author">
+                <div class="author-avatar big" aria-hidden="true">NA<svg class="author-verified"><use href="#i-shield"/></svg></div>
+                <div class="author-text">
+                  <span class="author-label">CRAFTED BY</span>
+                  <strong>Nanda Anubis</strong>
+                  <span class="author-role">Creator &amp; maintainer of WardenCok</span>
+                </div>
+                <span class="about-author-note">Built for people who want to see attacks as they happen.</span>
+              </div>
+            </div>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="pw-modal" hidden>
+    <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="pw-title" aria-describedby="pw-subtitle">
+      <div class="modal-head">
+        <span class="modal-icon" aria-hidden="true"><svg><use href="#i-lock"/></svg></span>
+        <div><h2 id="pw-title">Change password</h2><p id="pw-subtitle">Update the password used to sign in to WardenCok.</p></div>
+        <button class="icon-btn modal-close" id="pw-close" type="button" aria-label="Close dialog">&times;</button>
+      </div>
+      <form id="pw-form" class="stack-form" novalidate>
+        <div class="alert alert-error" id="pw-error" role="alert" hidden><svg aria-hidden="true"><use href="#i-alert"/></svg><span></span></div>
+        <div class="field"><label for="pw-current">Current password</label><input id="pw-current" type="password" autocomplete="current-password" required></div>
+        <div class="field"><label for="pw-new">New password <span class="muted">(min. 10 characters)</span></label><input id="pw-new" type="password" autocomplete="new-password" required minlength="10"></div>
+        <div class="field"><label for="pw-confirm">Confirm new password</label><input id="pw-confirm" type="password" autocomplete="new-password" required></div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="pw-cancel" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit"><svg aria-hidden="true"><use href="#i-shield"/></svg> Update password</button>
+        </div>
+      </form>
+      <div class="modal-foot"><svg aria-hidden="true"><use href="#i-lock"/></svg><span>Your credentials are stored as PBKDF2 hashes</span></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/static/vendor/leaflet.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+services:
+  wardencok:
+    build: .
+    container_name: wardencok-attack-monitor
+    restart: unless-stopped
+    ports:
+      - "8123:8123"
+    volumes:
+      - ./data:/data
+    environment:
+      PORT: "8123"
+      DATA_DIR: "/data"
+      ADMIN_USER: "${ADMIN_USER:-admin}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env before starting}"
+      PUBLIC_URL: "${PUBLIC_URL:-http://localhost:8123}"
+      AGENT_INTERVAL: "15"
+      AGENT_BACKFILL: "3000"

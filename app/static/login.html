@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in - WardenCok</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <script>
+    (function () {
+      var saved = localStorage.getItem('wardencok-theme');
+      var system = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = saved || system;
+    })();
+  </script>
+</head>
+<body class="login-page">
+  <div class="login-bg" aria-hidden="true"></div>
+  <main class="login-shell">
+    <section class="login-card glass" aria-labelledby="login-title">
+      <div class="brand brand-login">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 2.5 20 6v5.5c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6l8-3.5Z"/>
+            <path d="m8.7 12.2 2.1 2.2 4.6-4.8"/>
+          </svg>
+        </span>
+        <div>
+          <div class="brand-name">WARDENCOK</div>
+          <div class="brand-sub">Attack intelligence console</div>
+        </div>
+      </div>
+
+      <div class="login-heading">
+        <h1 id="login-title">Sign in to your dashboard</h1>
+        <p>Monitor your server from attack</p>
+      </div>
+
+      <div id="login-error" class="alert alert-error" role="alert" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3.5h.01"/></svg>
+        <span>Incorrect username or password. Please try again.</span>
+      </div>
+
+      <form id="login-form" action="/login" method="post" novalidate>
+        <div class="field">
+          <label for="username">Username</label>
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-5.5 7-5.5s7 1.9 7 5.5"/></svg>
+            <input id="username" name="username" type="text" autocomplete="username" placeholder="admin" required autofocus>
+          </div>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+            <button class="input-action" id="toggle-password" type="button" aria-label="Show password" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.7"/></svg>
+            </button>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m10 17 5-5-5-5"/></svg>
+          Sign in
+        </button>
+      </form>
+
+      <p class="login-foot">Protected console &middot; sessions expire after 24 hours</p>
+    </section>
+  </main>
+  <script src="/static/js/login.js"></script>
+</body>
+</html>
