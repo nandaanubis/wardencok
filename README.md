@@ -12,6 +12,10 @@
 
 <br/>
 
+<img src="docs/preview.jpg" alt="WardenCok dashboard preview — global attack map and live KPIs" width="860">
+
+<br/>
+
 > 🌐 World map • 📡 Live attack feed • 🥇 Top attackers • 📜 Raw logs • 🔐 Fail2ban status
 
 </div>
